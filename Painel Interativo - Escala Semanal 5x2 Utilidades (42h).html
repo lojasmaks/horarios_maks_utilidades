@@ -1,0 +1,2621 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escala Semanal 5x2 — Utilidades</title>
+  <style>
+    /* =========================================================================
+       VARIÁVEIS DE TEMA: MODO CLARO (PADRÃO) E MODO ESCURO
+       Paleta: azul/índigo suave + verde esmeralda (folga) + âmbar (almoço) + ciano/lilás (café)
+       ========================================================================= */
+    :root,
+    [data-theme="light"] {
+      --bg-page: #f3f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #f1f5f9;
+      --bg-hover: #eef2ff;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-border: #c7d2fe;
+      --accent-text: #3730a3;
+
+      --folga-bg: #ecfdf5;
+      --folga-border: #6ee7b7;
+      --folga-text: #065f46;
+      --folga-badge: #059669;
+
+      --lunch-bg: #fffbeb;
+      --lunch-border: #fcd34d;
+      --lunch-text: #92400e;
+      --lunch-bar: #f59e0b;
+
+      --coffee-bg: #ecfeff;
+      --coffee-border: #67e8f9;
+      --coffee-text: #155e75;
+      --coffee-bar: #06b6d4;
+
+      --flex-bg: #f5f3ff;
+      --flex-border: #c4b5fd;
+      --flex-text: #5b21b6;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+      --header-bg: rgba(255, 255, 255, 0.94);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-card: #111827;
+      --bg-subtle: #161f33;
+      --bg-muted: #1e293b;
+      --bg-hover: #1f2b42;
+      --border-color: #293548;
+      --border-strong: #3b4a63;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.18);
+      --accent-border: rgba(99, 102, 241, 0.4);
+      --accent-text: #c7d2fe;
+
+      --folga-bg: rgba(16, 185, 129, 0.14);
+      --folga-border: rgba(52, 211, 153, 0.42);
+      --folga-text: #6ee7b7;
+      --folga-badge: #10b981;
+
+      --lunch-bg: rgba(245, 158, 11, 0.15);
+      --lunch-border: rgba(251, 191, 36, 0.38);
+      --lunch-text: #fcd34d;
+      --lunch-bar: #f59e0b;
+
+      --coffee-bg: rgba(6, 182, 212, 0.16);
+      --coffee-border: rgba(103, 232, 249, 0.38);
+      --coffee-text: #67e8f9;
+      --coffee-bar: #06b6d4;
+
+      --flex-bg: rgba(139, 92, 246, 0.18);
+      --flex-border: rgba(196, 181, 253, 0.4);
+      --flex-text: #ddd6fe;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.48);
+      --header-bg: rgba(17, 24, 39, 0.94);
+    }
+
+    /* =========================================================================
+       RESET & TIPOGRAFIA BASE (100% OFFLINE)
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-muted);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    /* =========================================================================
+       CABEÇALHO FIXO, KPIs E ABAS
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding: 0 24px;
+      }
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    @media (min-width: 768px) {
+      .brand-title {
+        font-size: 1.25rem;
+      }
+    }
+
+    .badge-carga {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-border);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .theme-btn-label {
+      display: none;
+    }
+
+    @media (min-width: 520px) {
+      .theme-btn-label {
+        display: inline;
+      }
+    }
+
+    /* Abas deslizáveis no mobile */
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 0 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .nav-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28);
+    }
+
+    .nav-badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 800;
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--lunch-text);
+    }
+
+    .nav-tab.active .nav-badge {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    /* Mini KPIs logo abaixo do cabeçalho */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding-top: 18px;
+    }
+
+    @media (min-width: 768px) {
+      .kpi-strip {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .kpi-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       CARDS, PAINÉIS E UTILITÁRIOS
+       ========================================================================= */
+    .main-content {
+      padding-top: 16px;
+      padding-bottom: 42px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    @media (min-width: 768px) {
+      .card {
+        padding: 22px;
+      }
+    }
+
+    .eyebrow {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    @media (min-width: 768px) {
+      .card-title {
+        font-size: 1.15rem;
+      }
+    }
+
+    .card-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .pill-btn {
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .pill-btn.active {
+      background: var(--text-primary);
+      color: var(--bg-card);
+      border-color: var(--text-primary);
+    }
+
+    /* =========================================================================
+       ABA 1: MINHA ESCALA (INDIVIDUAL)
+       ========================================================================= */
+    .emp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    @media (min-width: 640px) {
+      .emp-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .emp-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .emp-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2px;
+      min-height: 48px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .emp-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .emp-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+    }
+
+    .emp-chip-name {
+      font-size: 0.82rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .emp-chip-sector {
+      font-size: 0.64rem;
+      font-weight: 700;
+      opacity: 0.75;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    /* Cabeçalho do Colaborador Selecionado */
+    .profile-hero {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 900px) {
+      .profile-hero {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px;
+      }
+    }
+
+    .profile-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .profile-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .profile-name {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .profile-sector-tag {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.15);
+      color: #e0e7ff;
+    }
+
+    .profile-folga-highlight {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: #c7d2fe;
+    }
+
+    .profile-folga-highlight strong {
+      color: #6ee7b7;
+      font-weight: 800;
+    }
+
+    /* 4 Cards Resumo do Colaborador */
+    .emp-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .emp-summary-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .emp-stat-card {
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      padding: 13px 14px;
+    }
+
+    .emp-stat-card.lunch-tint {
+      background: var(--lunch-bg);
+      border-color: var(--lunch-border);
+    }
+
+    .emp-stat-card.coffee-tint {
+      background: var(--coffee-bg);
+      border-color: var(--coffee-border);
+    }
+
+    .emp-stat-card.flex-tint {
+      background: var(--flex-bg);
+      border-color: var(--flex-border);
+    }
+
+    .emp-stat-card.folga-tint {
+      background: var(--folga-bg);
+      border-color: var(--folga-border);
+    }
+
+    .emp-stat-lbl {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .emp-stat-val {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 3px;
+    }
+
+    .emp-stat-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Grade dos 7 dias */
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .days-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (min-width: 960px) {
+      .days-grid {
+        grid-template-columns: repeat(7, 1fr);
+      }
+    }
+
+    .day-card {
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      padding: 12px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 112px;
+    }
+
+    .day-card.is-folga {
+      background: var(--folga-bg);
+      border: 2px solid var(--folga-border);
+    }
+
+    .day-card.is-sabado {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .day-name {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .day-card.is-folga .day-name {
+      color: var(--folga-text);
+    }
+
+    .day-card.is-sabado .day-name {
+      color: var(--accent-text);
+    }
+
+    .folga-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--folga-badge);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .day-hours {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .day-meta {
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    /* Linha do tempo individual */
+    .timeline-panel {
+      margin-top: 20px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .timeline-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .track-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .track-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .track-bar {
+      width: 100%;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-muted);
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border-color);
+    }
+
+    .seg-work {
+      background: var(--accent);
+      color: #ffffff;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .seg-lunch {
+      background: var(--lunch-bar);
+      color: #1c1917;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .seg-coffee {
+      background: var(--coffee-bar);
+      color: #ffffff;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .folga-banner {
+      width: 100%;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--folga-bg);
+      border: 1px solid var(--folga-border);
+      color: var(--folga-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .flex-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--flex-bg);
+      border: 1px solid var(--flex-border);
+      color: var(--flex-text);
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    .ruler-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       ABA 2: GRÁFICOS & COBERTURA
+       ========================================================================= */
+    .charts-top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 1024px) {
+      .charts-top-grid {
+        grid-template-columns: 1.25fr 1fr;
+      }
+    }
+
+    .cov-chart-box {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 220px;
+      padding: 18px 8px 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .cov-chart-box {
+        gap: 10px;
+        padding: 20px 14px 12px;
+      }
+    }
+
+    .cov-col-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      padding: 6px 2px;
+      border-radius: 11px;
+      border: 2px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cov-col-btn:hover {
+      background: var(--bg-card);
+    }
+
+    .cov-col-btn.active {
+      background: var(--bg-card);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cov-col-top {
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .cov-num {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .cov-off-txt {
+      display: block;
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: var(--folga-badge);
+    }
+
+    .cov-stack {
+      width: 100%;
+      max-width: 38px;
+      height: 122px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .cov-bar-off {
+      width: 100%;
+      background: var(--folga-border);
+      transition: height 0.3s ease;
+    }
+
+    .cov-bar-work {
+      width: 100%;
+      background: var(--accent);
+      transition: height 0.3s ease;
+    }
+
+    .cov-day-lbl {
+      margin-top: 7px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    .cov-col-btn.active .cov-day-lbl {
+      color: var(--accent);
+    }
+
+    .cov-detail-strip {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      font-size: 0.76rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    @media (min-width: 640px) {
+      .cov-detail-strip {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    /* Segmented toggle para Almoço Seg-Sex / Sábado */
+    .seg-toggle {
+      display: inline-flex;
+      background: var(--bg-muted);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      gap: 3px;
+    }
+
+    .seg-toggle-btn {
+      min-height: 32px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .seg-toggle-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .turma-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .turma-card {
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      padding: 10px 12px;
+    }
+
+    .turma-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .turma-time {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--lunch-text);
+      background: var(--lunch-bg);
+      border: 1px solid var(--lunch-border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .turma-time.coffee {
+      color: var(--coffee-text);
+      background: var(--coffee-bg);
+      border-color: var(--coffee-border);
+    }
+
+    .turma-time.flex {
+      color: var(--flex-text);
+      background: var(--flex-bg);
+      border-color: var(--flex-border);
+    }
+
+    .turma-count {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .mini-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .mini-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+    }
+
+    /* Rodízio de Café Grid */
+    .coffee-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .coffee-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .coffee-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    /* Gantt Horizontal */
+    .gantt-scroll {
+      overflow-x: auto;
+      margin-top: 14px;
+      padding-bottom: 6px;
+    }
+
+    .gantt-inner {
+      min-width: 760px;
+    }
+
+    .gantt-head {
+      display: flex;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .gantt-name-col {
+      width: 210px;
+      flex-shrink: 0;
+      padding-right: 12px;
+    }
+
+    .gantt-hours-col {
+      flex: 1;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .gantt-row {
+      display: flex;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .gantt-row:hover {
+      background: var(--bg-hover);
+    }
+
+    .gantt-bar-area {
+      flex: 1;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-muted);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .gantt-folga-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--folga-bg);
+      border: 1px solid var(--folga-border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--folga-text);
+      letter-spacing: 0.04em;
+    }
+
+    /* =========================================================================
+       ABA 3: QUADRO GERAL (TABELA COM COLUNA FIXA)
+       ========================================================================= */
+    .controls-bar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    @media (min-width: 768px) {
+      .controls-bar {
+        grid-template-columns: 1.5fr 1fr 1fr;
+        align-items: center;
+      }
+    }
+
+    .field-input,
+    .field-select {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .field-input:focus,
+    .field-select:focus {
+      border-color: var(--accent);
+    }
+
+    .table-counter {
+      margin-top: 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 70vh;
+      margin-top: 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1120px;
+      font-size: 0.74rem;
+    }
+
+    table.data-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: var(--bg-muted);
+      color: var(--text-primary);
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 0.67rem;
+      letter-spacing: 0.04em;
+      padding: 12px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    table.data-table tbody tr {
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    table.data-table tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border-color);
+    }
+
+    table.data-table thead th.sticky-col {
+      z-index: 4;
+      background: var(--bg-muted);
+    }
+
+    table.data-table tbody tr:hover .sticky-col {
+      background: var(--bg-hover);
+    }
+
+    .tbl-folga {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--folga-bg);
+      color: var(--folga-text);
+      border: 1px solid var(--folga-border);
+      font-weight: 800;
+      font-size: 0.66rem;
+    }
+
+    /* =========================================================================
+       ABA 4: REGRAS & AVISOS
+       ========================================================================= */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .calc-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .calc-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 13px;
+    }
+
+    .calc-item.highlight {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .calc-lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .calc-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 4px;
+    }
+
+    .calc-item.highlight .calc-val {
+      color: var(--accent);
+    }
+
+    .avisos-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .avisos-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .aviso-card {
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      padding: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      transition: all 0.2s ease;
+    }
+
+    .aviso-card.ack {
+      background: var(--folga-bg);
+      border-color: var(--folga-border);
+    }
+
+    .aviso-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .aviso-card.ack .aviso-num {
+      background: var(--folga-badge);
+      color: #ffffff;
+    }
+
+    .aviso-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .aviso-text {
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    .ack-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .ack-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .ack-btn.confirmed {
+      background: var(--folga-badge);
+    }
+
+    .app-footer {
+      text-align: center;
+      padding: 18px 14px 32px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       CABEÇALHO FIXO + ALTERNADOR MODO CLARO / ESCURO
+       ======================================================================= -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="18" rx="3" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+          </div>
+          <div style="min-width: 0;">
+            <div class="brand-title-row">
+              <h1 class="brand-title">Escala Semanal 5x2 — Utilidades</h1>
+              <span class="badge-carga mono">42h Semanais · 25 Colaboradores</span>
+            </div>
+            <p class="brand-sub">42h Semanais · 25 Colaboradores · 11 Setores</p>
+          </div>
+        </div>
+
+        <button id="theme-toggle-btn" class="theme-btn" onclick="toggleTheme()" aria-label="Alternar tema claro e escuro">
+          <span id="theme-icon" aria-hidden="true"></span>
+          <span id="theme-label" class="theme-btn-label">Escuro</span>
+        </button>
+      </div>
+
+      <!-- Barra de 4 Abas -->
+      <nav class="nav-bar" aria-label="Navegação principal">
+        <button class="nav-tab active" id="tab-individual" onclick="switchTab('individual')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span>Minha Escala</span>
+        </button>
+
+        <button class="nav-tab" id="tab-graficos" onclick="switchTab('graficos')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M18 20V10M12 20V4M6 20v-6" />
+          </svg>
+          <span>Gráficos & Cobertura</span>
+        </button>
+
+        <button class="nav-tab" id="tab-quadro" onclick="switchTab('quadro')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <path d="M3 9h18M3 15h18M9 9v12" />
+          </svg>
+          <span>Quadro Geral</span>
+        </button>
+
+        <button class="nav-tab" id="tab-regras" onclick="switchTab('regras')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 8v4M12 16h.01" />
+          </svg>
+          <span>Regras & Avisos</span>
+          <span class="nav-badge mono" id="avisos-badge">4</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       4 KPIs RÁPIDOS
+       ======================================================================= -->
+  <div class="container">
+    <div class="kpi-strip">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Total de Colaboradores</div>
+          <div class="kpi-val mono">25</div>
+        </div>
+        <span class="kpi-dot" style="background: var(--accent);"></span>
+      </div>
+
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Setores</div>
+          <div class="kpi-val mono">11</div>
+        </div>
+        <span class="kpi-dot" style="background: var(--coffee-bar);"></span>
+      </div>
+
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Folga aos Sábados</div>
+          <div class="kpi-val mono">4</div>
+        </div>
+        <span class="kpi-dot" style="background: var(--folga-badge);"></span>
+      </div>
+
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Carga Semanal</div>
+          <div class="kpi-val mono">42h</div>
+        </div>
+        <span class="kpi-dot" style="background: var(--lunch-bar);"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       CONTEÚDO PRINCIPAL
+       ======================================================================= -->
+  <main class="container main-content">
+
+    <!-- =====================================================================
+         ABA 1: MINHA ESCALA (CONSULTA INDIVIDUAL)
+         ===================================================================== -->
+    <section id="sec-individual" class="section-panel">
+      <div class="card">
+        <span class="eyebrow">Consulta Individual</span>
+        <h2 class="card-title">Selecione seu nome para consultar horários e folgas</h2>
+        <p class="card-desc">Filtre por setor ou toque diretamente no cartão com o seu nome</p>
+
+        <div class="pill-group" id="ind-sector-pills"></div>
+        <div class="emp-grid" id="ind-emp-chips"></div>
+      </div>
+
+      <div class="card" id="ind-detail-box"></div>
+    </section>
+
+    <!-- =====================================================================
+         ABA 2: GRÁFICOS & COBERTURA
+         ===================================================================== -->
+    <section id="sec-graficos" class="section-panel hidden">
+      <div class="charts-top-grid">
+        
+        <!-- Gráfico de Barras Empilhadas (Seg a Dom) -->
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;">
+            <div>
+              <span class="eyebrow">Dimensionamento</span>
+              <h2 class="card-title">Cobertura Diária (Seg a Dom)</h2>
+              <p class="card-desc">Passe o mouse ou toque em um dia para ver trabalhando vs. de folga</p>
+            </div>
+            <select id="chart-sector-select" class="field-select" style="width: auto; min-width: 185px;" onchange="renderChartsTab()">
+              <option value="TODOS">Todos os setores (25)</option>
+            </select>
+          </div>
+
+          <div class="cov-chart-box" id="cov-bars-box"></div>
+          <div class="cov-detail-strip" id="cov-detail-strip"></div>
+        </div>
+
+        <!-- Card Turmas de Almoço com Alternador Seg–Sex vs Sábado -->
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;">
+            <div>
+              <span class="eyebrow">Intervalo Intrajornada</span>
+              <h2 class="card-title">Turmas de Almoço</h2>
+              <p class="card-desc" id="lunch-card-note">7 faixas escalonadas (1h30min)</p>
+            </div>
+            <div class="seg-toggle">
+              <button class="seg-toggle-btn active" id="lunch-mode-sem" onclick="setLunchMode('sem')">Seg–Sex (1h30min)</button>
+              <button class="seg-toggle-btn" id="lunch-mode-sab" onclick="setLunchMode('sab')">Sábado (1h00min)</button>
+            </div>
+          </div>
+
+          <div class="turma-list" id="lunch-turmas-box"></div>
+        </div>
+
+      </div>
+
+      <!-- Card Rodízio de Café (15 min) -->
+      <div class="card">
+        <span class="eyebrow">Pausa Remunerada</span>
+        <h2 class="card-title">Rodízio de Café (15 min)</h2>
+        <p class="card-desc">6 faixas fixas de 15 minutos + horário flexível</p>
+        <div class="coffee-grid" id="coffee-grid-box"></div>
+      </div>
+
+      <!-- Linha do Tempo da Equipe (Gantt) -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
+          <div>
+            <span class="eyebrow">Mapa Simultâneo</span>
+            <h2 class="card-title" id="gantt-title">Linha do Tempo da Equipe — Segunda-feira</h2>
+            <p class="card-desc">Clique em qualquer pessoa para abrir o perfil completo em "Minha Escala"</p>
+          </div>
+          <div class="pill-group" style="margin-top: 0;" id="gantt-day-pills"></div>
+        </div>
+
+        <div class="timeline-legend" style="margin-top: 14px;">
+          <span class="legend-item"><span class="legend-dot" style="background: var(--accent);"></span>Expediente Ativo</span>
+          <span class="legend-item"><span class="legend-dot" style="background: var(--lunch-bar);"></span>Almoço</span>
+          <span class="legend-item"><span class="legend-dot" style="background: var(--coffee-bar);"></span>Café (15 min)</span>
+          <span class="legend-item"><span class="legend-dot" style="background: var(--flex-border);"></span>Café Flexível</span>
+          <span class="legend-item"><span class="legend-dot" style="background: var(--folga-badge);"></span>Folga</span>
+        </div>
+
+        <div class="gantt-scroll" id="gantt-box"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ABA 3: QUADRO GERAL
+         ===================================================================== -->
+    <section id="sec-quadro" class="section-panel hidden">
+      <div class="card">
+        <span class="eyebrow">Tabela Consolidada</span>
+        <h2 class="card-title">Quadro Geral — Escala 5x2 Utilidades</h2>
+        <p class="card-desc">Clique em qualquer linha para abrir a ficha individual em "Minha Escala"</p>
+
+        <div class="controls-bar">
+          <input
+            type="text"
+            id="tbl-search"
+            class="field-input"
+            placeholder="Buscar por nome..."
+            oninput="renderQuadroTab()"
+          />
+
+          <select id="tbl-sector" class="field-select" onchange="renderQuadroTab()">
+            <option value="TODOS">Setor: Todos (11 setores)</option>
+          </select>
+
+          <select id="tbl-offday" class="field-select" onchange="renderQuadroTab()">
+            <option value="TODOS">Folga na... Qualquer dia</option>
+            <option value="seg">Folga na Segunda</option>
+            <option value="ter">Folga na Terça</option>
+            <option value="qua">Folga na Quarta</option>
+            <option value="qui">Folga na Quinta</option>
+            <option value="sex">Folga na Sexta</option>
+            <option value="sab">Folga no Sábado</option>
+            <option value="dom">Folga no Domingo</option>
+          </select>
+        </div>
+
+        <div class="table-counter" id="tbl-counter">Exibindo 25 de 25 colaboradores</div>
+
+        <div class="table-wrap" id="quadro-table-box"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ABA 4: REGRAS & AVISOS
+         ===================================================================== -->
+    <section id="sec-regras" class="section-panel hidden">
+      
+      <!-- Cálculo de Horas Semanais -->
+      <div class="card">
+        <span class="eyebrow">Memória de Cálculo</span>
+        <h2 class="card-title">Cálculo de Horas Semanais</h2>
+        <p class="card-desc">Resumo oficial da jornada da loja Utilidades</p>
+
+        <div class="calc-grid">
+          <div class="calc-item">
+            <div class="calc-lbl">Dias trabalhados na semana</div>
+            <div class="calc-val mono">5 dias</div>
+          </div>
+          <div class="calc-item">
+            <div class="calc-lbl">Folgas semanais</div>
+            <div class="calc-val mono" style="color: var(--folga-badge);">2 dias</div>
+          </div>
+          <div class="calc-item">
+            <div class="calc-lbl">Jornada de trabalho aos sábados</div>
+            <div class="calc-val mono">8h30min</div>
+          </div>
+          <div class="calc-item">
+            <div class="calc-lbl">Amplitude de jornada diária</div>
+            <div class="calc-val mono">10h</div>
+          </div>
+          <div class="calc-item">
+            <div class="calc-lbl">Intervalo intrajornada diária</div>
+            <div class="calc-val mono">1h30min</div>
+          </div>
+          <div class="calc-item">
+            <div class="calc-lbl">Jornada de trabalho diária</div>
+            <div class="calc-val mono">8h30min</div>
+          </div>
+          <div class="calc-item highlight">
+            <div class="calc-lbl">Carga horária total</div>
+            <div class="calc-val mono">42 horas</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Avisos Importantes -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap;">
+          <div>
+            <span class="eyebrow" style="color: var(--lunch-bar);">Normas Internas</span>
+            <h2 class="card-title">Avisos Importantes sobre a Escala de Trabalho (5x2 — 42H Semanais)</h2>
+            <p class="card-desc">Leia atentamente os 4 pontos abaixo e confirme sua leitura</p>
+          </div>
+
+          <button id="ack-all-btn" class="ack-btn" onclick="toggleAck()">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span id="ack-btn-text">Li e estou ciente dos avisos</span>
+          </button>
+        </div>
+
+        <div class="avisos-grid" id="avisos-list-box"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    Escala Semanal 5x2 — Utilidades · 42h Semanais · 25 Colaboradores · 11 Setores
+  </footer>
+
+  <!-- =======================================================================
+       DADOS E LÓGICA JAVASCRIPT (100% PURO E OFFLINE)
+       ======================================================================= -->
+  <script>
+    // =========================================================================
+    // DADOS EXATOS DOS 25 COLABORADORES
+    // Para editar um nome ou horário no Bloco de Notas, altere apenas o texto
+    // entre aspas duplas mantendo vírgulas e chaves intactas.
+    // =========================================================================
+    const COLABORADORES = [
+      {"id": 1,  "nome": "Milena",       "setor": "CAIXA 1º PISO",       "seg": "9:00 ÀS 19:00", "ter": "FOLGA",         "qua": "9:00 ÀS 19:00", "qui": "9:00 ÀS 19:00", "sex": "9:00 ÀS 19:00", "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "10:30 às 12:00", "almocoSab": "11:00 às 12:00", "cafe": "15:30 às 15:45"},
+      {"id": 2,  "nome": "Thaina",       "setor": "CAIXA 1º PISO",       "seg": "9:00 ÀS 19:00", "ter": "9:00 ÀS 19:00", "qua": "FOLGA",         "qui": "9:00 ÀS 19:00", "sex": "9:00 ÀS 19:00", "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "11:00 às 12:30", "almocoSab": "11:30 às 12:30", "cafe": "15:45 às 16:00"},
+      {"id": 3,  "nome": "Thais",        "setor": "CAIXA 1º PISO",       "seg": "9:00 ÀS 19:00", "ter": "9:00 ÀS 19:00", "qua": "9:00 ÀS 19:00", "qui": "FOLGA",         "sex": "9:00 ÀS 19:00", "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "12:30 às 14:00", "almocoSab": "13:00 às 14:00", "cafe": "16:15 às 16:30"},
+      {"id": 4,  "nome": "Roclemilda",   "setor": "CAIXA 1º PISO",       "seg": "9:00 ÀS 19:00", "ter": "9:00 ÀS 19:00", "qua": "9:00 ÀS 19:00", "qui": "9:00 ÀS 19:00", "sex": "FOLGA",         "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "14:00 às 15:30", "almocoSab": "14:30 às 15:30", "cafe": "17:00 às 17:15"},
+      {"id": 5,  "nome": "Nicolas",      "setor": "VENDEDOR 1º PISO",    "seg": "9:00 ÀS 19:00", "ter": "9:00 ÀS 19:00", "qua": "FOLGA",         "qui": "9:00 ÀS 19:00", "sex": "9:00 ÀS 19:00", "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "10:30 às 12:00", "almocoSab": "11:00 às 12:00", "cafe": "15:45 às 16:00"},
+      {"id": 6,  "nome": "Haroldo",      "setor": "VENDEDOR 1º PISO",    "seg": "9:00 ÀS 19:00", "ter": "9:00 ÀS 19:00", "qua": "9:00 ÀS 19:00", "qui": "FOLGA",         "sex": "9:00 ÀS 19:00", "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "11:00 às 12:30", "almocoSab": "11:30 às 12:30", "cafe": "16:00 às 16:15"},
+      {"id": 7,  "nome": "Elza",         "setor": "BALCONISTA",          "seg": "9:00 ÀS 19:00", "ter": "9:00 ÀS 19:00", "qua": "9:00 ÀS 19:00", "qui": "9:00 ÀS 19:00", "sex": "FOLGA",         "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "12:00 às 13:30", "almocoSab": "12:30 às 13:30", "cafe": "15:45 às 16:00"},
+      {"id": 8,  "nome": "Janaina",      "setor": "VENDEDOR 1º PISO",    "seg": "FOLGA",         "ter": "9:00 ÀS 19:00", "qua": "9:00 ÀS 19:00", "qui": "9:00 ÀS 19:00", "sex": "9:00 ÀS 19:00", "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "13:00 às 14:30", "almocoSab": "13:30 às 14:30", "cafe": "17:00 às 17:15"},
+      {"id": 9,  "nome": "Diego",        "setor": "VENDEDOR 1º PISO",    "seg": "9:00 ÀS 19:00", "ter": "FOLGA",         "qua": "9:00 ÀS 19:00", "qui": "9:00 ÀS 19:00", "sex": "9:00 ÀS 19:00", "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "13:30 às 15:00", "almocoSab": "14:00 às 15:00", "cafe": "16:45 às 17:00"},
+      {"id": 10, "nome": "Edilene",      "setor": "VENDEDOR 2º PISO",    "seg": "9:00 ÀS 19:00", "ter": "FOLGA",         "qua": "9:00 ÀS 19:00", "qui": "9:00 ÀS 19:00", "sex": "9:00 ÀS 19:00", "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "10:30 às 12:00", "almocoSab": "11:00 às 12:00", "cafe": "15:30 às 15:45"},
+      {"id": 11, "nome": "Rafael",       "setor": "VENDEDOR 2º PISO",    "seg": "9:00 ÀS 19:00", "ter": "9:00 ÀS 19:00", "qua": "FOLGA",         "qui": "9:00 ÀS 19:00", "sex": "9:00 ÀS 19:00", "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "12:00 às 13:30", "almocoSab": "12:30 às 13:30", "cafe": "16:15 às 16:30"},
+      {"id": 12, "nome": "Neuza",        "setor": "VENDEDOR 2º PISO",    "seg": "9:00 ÀS 19:00", "ter": "9:00 ÀS 19:00", "qua": "9:00 ÀS 19:00", "qui": "FOLGA",         "sex": "9:00 ÀS 19:00", "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "13:30 às 15:00", "almocoSab": "14:00 às 15:00", "cafe": "16:45 às 17:00"},
+      {"id": 13, "nome": "Vania",        "setor": "CAIXA 2º PISO",       "seg": "9:00 ÀS 19:00", "ter": "9:00 ÀS 19:00", "qua": "9:00 ÀS 19:00", "qui": "9:00 ÀS 19:00", "sex": "9:00 ÀS 19:00", "sab": "FOLGA",         "dom": "FOLGA", "almocoSegSex": "10:30 às 12:00", "almocoSab": "11:00 às 12:00", "cafe": "15:30 às 15:45"},
+      {"id": 14, "nome": "A Contratar",  "setor": "CAIXA 2º PISO",       "seg": "FOLGA",         "ter": "9:00 ÀS 19:00", "qua": "9:00 ÀS 19:00", "qui": "9:00 ÀS 19:00", "sex": "9:00 ÀS 19:00", "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "12:00 às 13:30", "almocoSab": "12:30 às 13:30", "cafe": "16:00 às 16:15"},
+      {"id": 15, "nome": "Nilselena",    "setor": "REPOSITORA",          "seg": "9:00 ÀS 19:00", "ter": "9:00 ÀS 19:00", "qua": "9:00 ÀS 19:00", "qui": "9:00 ÀS 19:00", "sex": "FOLGA",         "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "10:30 às 12:00", "almocoSab": "11:00 às 12:00", "cafe": "15:30 às 15:45"},
+      {"id": 16, "nome": "Maria Helena", "setor": "REPOSITORA",          "seg": "9:00 ÀS 19:00", "ter": "9:00 ÀS 19:00", "qua": "9:00 ÀS 19:00", "qui": "9:00 ÀS 19:00", "sex": "9:00 ÀS 19:00", "sab": "FOLGA",         "dom": "FOLGA", "almocoSegSex": "12:00 às 13:30", "almocoSab": "12:30 às 13:30", "cafe": "16:00 às 16:15"},
+      {"id": 17, "nome": "Luana",        "setor": "REPOSITORA",          "seg": "9:00 ÀS 19:00", "ter": "9:00 ÀS 19:00", "qua": "9:00 ÀS 19:00", "qui": "FOLGA",         "sex": "9:00 ÀS 19:00", "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "13:30 às 15:00", "almocoSab": "14:00 às 15:00", "cafe": "16:45 às 17:00"},
+      {"id": 18, "nome": "Helder",       "setor": "DEPÓSITO",            "seg": "9:00 ÀS 19:00", "ter": "9:00 ÀS 19:00", "qua": "9:00 ÀS 19:00", "qui": "9:00 ÀS 19:00", "sex": "9:00 ÀS 19:00", "sab": "FOLGA",         "dom": "FOLGA", "almocoSegSex": "11:00 às 12:30", "almocoSab": "11:30 às 12:30", "cafe": "15:45 às 16:00"},
+      {"id": 19, "nome": "Pedro",        "setor": "DEPÓSITO",            "seg": "FOLGA",         "ter": "9:00 ÀS 19:00", "qua": "9:00 ÀS 19:00", "qui": "9:00 ÀS 19:00", "sex": "9:00 ÀS 19:00", "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "12:30 às 14:00", "almocoSab": "13:00 às 14:00", "cafe": "16:15 às 16:30"},
+      {"id": 20, "nome": "Aleixo",       "setor": "DEPÓSITO",            "seg": "9:00 ÀS 19:00", "ter": "9:00 ÀS 19:00", "qua": "FOLGA",         "qui": "9:00 ÀS 19:00", "sex": "9:00 ÀS 19:00", "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "14:00 às 15:30", "almocoSab": "14:30 às 15:30", "cafe": "16:45 às 17:00"},
+      {"id": 21, "nome": "Leidiane",     "setor": "PAPELARIA",           "seg": "9:00 ÀS 19:00", "ter": "FOLGA",         "qua": "9:00 ÀS 19:00", "qui": "9:00 ÀS 19:00", "sex": "9:00 ÀS 19:00", "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "12:00 às 13:30", "almocoSab": "12:30 às 13:30", "cafe": "16:00 às 16:15"},
+      {"id": 22, "nome": "Adriana",      "setor": "PAPELARIA",           "seg": "9:00 ÀS 19:00", "ter": "9:00 ÀS 19:00", "qua": "9:00 ÀS 19:00", "qui": "9:00 ÀS 19:00", "sex": "FOLGA",         "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "13:30 às 15:00", "almocoSab": "14:00 às 15:00", "cafe": "17:00 às 17:15"},
+      {"id": 23, "nome": "A Contratar",  "setor": "LIMPEZA",             "seg": "9:00 ÀS 19:00", "ter": "9:00 ÀS 19:00", "qua": "9:00 ÀS 19:00", "qui": "FOLGA",         "sex": "9:00 ÀS 19:00", "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "11:00 às 12:30", "almocoSab": "11:30 às 12:30", "cafe": "16:15 às 16:30"},
+      {"id": 24, "nome": "Vivianne",     "setor": "GERENTE",             "seg": "FOLGA",         "ter": "9:00 ÀS 19:00", "qua": "9:00 ÀS 19:00", "qui": "9:00 ÀS 19:00", "sex": "9:00 ÀS 19:00", "sab": "8:00 ÀS 17:30", "dom": "FOLGA", "almocoSegSex": "13:00 às 14:30", "almocoSab": "13:30 às 14:30", "cafe": "FLEXÍVEL"},
+      {"id": 25, "nome": "Samuel",       "setor": "GERENTE DE COBRANÇA", "seg": "9:00 ÀS 19:00", "ter": "9:00 ÀS 19:00", "qua": "9:00 ÀS 19:00", "qui": "9:00 ÀS 19:00", "sex": "9:00 ÀS 19:00", "sab": "FOLGA",         "dom": "FOLGA", "almocoSegSex": "13:00 às 14:30", "almocoSab": "13:30 às 14:30", "cafe": "17:00 às 17:15"}
+    ];
+
+    const SETORES = [
+      "CAIXA 1º PISO",
+      "VENDEDOR 1º PISO",
+      "VENDEDOR 2º PISO",
+      "CAIXA 2º PISO",
+      "REPOSITORA",
+      "DEPÓSITO",
+      "PAPELARIA",
+      "BALCONISTA",
+      "LIMPEZA",
+      "GERENTE",
+      "GERENTE DE COBRANÇA"
+    ];
+
+    const DIAS_INFO = [
+      { key: "seg", short: "Seg", full: "Segunda-feira", folgaTxt: "Segunda" },
+      { key: "ter", short: "Ter", full: "Terça-feira",   folgaTxt: "Terça" },
+      { key: "qua", short: "Qua", full: "Quarta-feira",  folgaTxt: "Quarta" },
+      { key: "qui", short: "Qui", full: "Quinta-feira",  folgaTxt: "Quinta" },
+      { key: "sex", short: "Sex", full: "Sexta-feira",   folgaTxt: "Sexta" },
+      { key: "sab", short: "Sáb", full: "Sábado",        folgaTxt: "Sábado" },
+      { key: "dom", short: "Dom", full: "Domingo",       folgaTxt: "Domingo" }
+    ];
+
+    const FAIXAS_ALMOCO_SEM = [
+      "10:30 às 12:00",
+      "11:00 às 12:30",
+      "12:00 às 13:30",
+      "12:30 às 14:00",
+      "13:00 às 14:30",
+      "13:30 às 15:00",
+      "14:00 às 15:30"
+    ];
+
+    const FAIXAS_ALMOCO_SAB = [
+      "11:00 às 12:00",
+      "11:30 às 12:30",
+      "12:30 às 13:30",
+      "13:00 às 14:00",
+      "13:30 às 14:30",
+      "14:00 às 15:00",
+      "14:30 às 15:30"
+    ];
+
+    const FAIXAS_CAFE = [
+      "15:30 às 15:45",
+      "15:45 às 16:00",
+      "16:00 às 16:15",
+      "16:15 às 16:30",
+      "16:45 às 17:00",
+      "17:00 às 17:15"
+    ];
+
+    const AVISOS_OFICIAIS = [
+      {
+        num: "1",
+        titulo: "Pontualidade e Horários",
+        texto: "Todos os colaboradores devem cumprir rigorosamente os horários fixos definidos na tabela para entrada, saída e retorno do almoço, e encerramento do expediente. Atrasos na saída para o almoço não autorizam o colaborador a estender o horário de retorno sem aval da gerência."
+      },
+      {
+        num: "2",
+        titulo: "Intervalo de Almoço (1h30min)",
+        texto: "O intervalo deve ser cumprido integralmente dentro da janela estabelecida na escala. Não é permitido antecipar a saída, ultrapassar a duração de 1h30min ou retornar antes do tempo previsto sem autorização expressa da gerência."
+      },
+      {
+        num: "3",
+        titulo: "Intervalo de Café (15 min)",
+        texto: "A pausa de 15 minutos integra a jornada remunerada e deve seguir rigorosamente a ordem e os horários do rodízio do setor. O tempo não é cumulativo e, caso não seja utilizado, não dá direito a saída antecipada no fim do expediente."
+      },
+      {
+        num: "4",
+        titulo: "Trocas de Folga, Turno ou Almoço",
+        texto: "Qualquer solicitação de troca de dia de folga, alteração de turno ou mudança no horário de almoço deve ser feita com antecedência mínima de 24 horas e só terá validade após aprovação expressa da gerência."
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO DA APLICAÇÃO & PERSISTÊNCIA (LOCALSTORAGE)
+    // =========================================================================
+    let state = {
+      activeTab: 'individual',
+      selectedEmpId: 1,
+      indSector: 'TODOS',
+      chartDay: 'seg',
+      lunchMode: 'sem',
+      ackConfirmed: false
+    };
+
+    function loadPreferences() {
+      try {
+        const savedTheme = localStorage.getItem('escala_utilidades_theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+        state.ackConfirmed = localStorage.getItem('escala_utilidades_ack') === 'true';
+      } catch (e) {
+        applyTheme('light');
+      }
+      updateAckButtonUI();
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const iconEl = document.getElementById('theme-icon');
+      const labelEl = document.getElementById('theme-label');
+      if (theme === 'dark') {
+        labelEl.textContent = 'Claro';
+        iconEl.innerHTML = `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`;
+      } else {
+        labelEl.textContent = 'Escuro';
+        iconEl.innerHTML = `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+      }
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'light' ? 'dark' : 'light';
+      applyTheme(next);
+      try {
+        localStorage.setItem('escala_utilidades_theme', next);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // UTILITÁRIOS DE TEMPO
+    // =========================================================================
+    function toMinutes(str) {
+      const [h, m] = str.trim().split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function parseInterval(str) {
+      const parts = str.split(/às/i);
+      return {
+        start: toMinutes(parts[0]),
+        end: toMinutes(parts[1]),
+        startTxt: parts[0].trim(),
+        endTxt: parts[1].trim()
+      };
+    }
+
+    function shortRange(str) {
+      return str.replace(/\s*às\s*/i, '–');
+    }
+
+    function populateSectorDropdowns() {
+      const chartSel = document.getElementById('chart-sector-select');
+      const tblSel = document.getElementById('tbl-sector');
+      const opts = SETORES.map(s => {
+        const count = COLABORADORES.filter(c => c.setor === s).length;
+        return `<option value="${s}">${s} (${count})</option>`;
+      }).join('');
+      chartSel.innerHTML = `<option value="TODOS">Todos os setores (25)</option>` + opts;
+      tblSel.innerHTML = `<option value="TODOS">Setor: Todos (11 setores)</option>` + opts;
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO POR ABAS
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['individual', 'graficos', 'quadro', 'regras'].forEach(t => {
+        const sec = document.getElementById(`sec-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          sec.classList.remove('hidden');
+          btn.classList.add('active');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('active');
+        }
+      });
+
+      if (tab === 'graficos') renderChartsTab();
+      if (tab === 'quadro') renderQuadroTab();
+      if (tab === 'regras') renderAvisosTab();
+    }
+
+    // =========================================================================
+    // ABA 1: MINHA ESCALA (INDIVIDUAL)
+    // =========================================================================
+    function renderIndividualControls() {
+      const pillsBox = document.getElementById('ind-sector-pills');
+      const allSectors = ['TODOS', ...SETORES];
+
+      pillsBox.innerHTML = allSectors.map(sec => {
+        const count = sec === 'TODOS'
+          ? COLABORADORES.length
+          : COLABORADORES.filter(c => c.setor === sec).length;
+        const active = state.indSector === sec;
+        return `
+          <button class="pill-btn ${active ? 'active' : ''}" onclick="setIndSector('${sec}')">
+            ${sec === 'TODOS' ? 'Todos' : sec} (${count})
+          </button>
+        `;
+      }).join('');
+
+      const filtered = state.indSector === 'TODOS'
+        ? COLABORADORES
+        : COLABORADORES.filter(c => c.setor === state.indSector);
+
+      const chipsBox = document.getElementById('ind-emp-chips');
+      chipsBox.innerHTML = filtered.map(emp => {
+        const active = emp.id === state.selectedEmpId;
+        return `
+          <button class="emp-chip ${active ? 'active' : ''}" onclick="selectEmployee(${emp.id}, false)">
+            <span class="emp-chip-name">${emp.nome}</span>
+            <span class="emp-chip-sector">${emp.setor}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setIndSector(sec) {
+      state.indSector = sec;
+      const filtered = sec === 'TODOS'
+        ? COLABORADORES
+        : COLABORADORES.filter(c => c.setor === sec);
+      if (filtered.length && !filtered.some(c => c.id === state.selectedEmpId)) {
+        state.selectedEmpId = filtered[0].id;
+      }
+      renderIndividualControls();
+      renderIndividualDetail();
+    }
+
+    function selectEmployee(id, switchToIndividual) {
+      state.selectedEmpId = id;
+      if (switchToIndividual) {
+        state.indSector = 'TODOS';
+        switchTab('individual');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      renderIndividualControls();
+      renderIndividualDetail();
+    }
+
+    function renderIndividualDetail() {
+      const emp = COLABORADORES.find(c => c.id === state.selectedEmpId) || COLABORADORES[0];
+      const box = document.getElementById('ind-detail-box');
+      const folgaNoSabado = emp.sab === 'FOLGA';
+      const cafeFlexivel = emp.cafe === 'FLEXÍVEL';
+
+      const folgas = DIAS_INFO.filter(d => emp[d.key] === 'FOLGA').map(d => d.folgaTxt);
+
+      // Grade dos 7 dias
+      const daysHtml = DIAS_INFO.map(d => {
+        const val = emp[d.key];
+        const isFolga = val === 'FOLGA';
+        const isSab = d.key === 'sab';
+
+        if (isFolga) {
+          return `
+            <div class="day-card is-folga">
+              <span class="day-name">${d.short}</span>
+              <span class="folga-pill">FOLGA</span>
+              <span class="day-meta">${d.key === 'dom' ? 'DSR Domingo' : (d.key === 'sab' ? 'Folga Sábado' : 'Folga Semana')}</span>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="day-card ${isSab ? 'is-sabado' : ''}">
+            <span class="day-name">${d.short}</span>
+            <div class="day-hours mono">${val.replace(/\s*ÀS\s*/i, '<br>às<br>')}</div>
+            <span class="day-meta mono">${isSab ? 'Almoço 1h00' : 'Almoço 1h30'}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Régua proporcional 08:00 (480m) até 19:00 (1140m) -> 660 minutos
+      const scaleStart = 480;
+      const totalSpan = 660;
+
+      const preWorkPct = ((540 - scaleStart) / totalSpan) * 100; // 08:00 -> 09:00
+      const lunchW = parseInterval(emp.almocoSegSex);
+      let weekBarContent = '';
+
+      if (cafeFlexivel) {
+        const mPct = ((lunchW.start - 540) / totalSpan) * 100;
+        const lPct = ((lunchW.end - lunchW.start) / totalSpan) * 100;
+        const aPct = ((1140 - lunchW.end) / totalSpan) * 100;
+        weekBarContent = `
+          <div style="width: ${preWorkPct}%;"></div>
+          <div class="seg-work mono" style="width: ${mPct}%;" title="Manhã: 09:00 às ${lunchW.startTxt}">09:00–${lunchW.startTxt}</div>
+          <div class="seg-lunch mono" style="width: ${lPct}%;" title="Almoço (1h30min): ${emp.almocoSegSex}">1h30</div>
+          <div class="seg-work mono" style="width: ${aPct}%;" title="Tarde: ${lunchW.endTxt} às 19:00">${lunchW.endTxt}–19:00</div>
+        `;
+      } else {
+        const caf = parseInterval(emp.cafe);
+        const mPct = ((lunchW.start - 540) / totalSpan) * 100;
+        const lPct = ((lunchW.end - lunchW.start) / totalSpan) * 100;
+        const a1Pct = ((caf.start - lunchW.end) / totalSpan) * 100;
+        const cPct = ((caf.end - caf.start) / totalSpan) * 100;
+        const a2Pct = ((1140 - caf.end) / totalSpan) * 100;
+        weekBarContent = `
+          <div style="width: ${preWorkPct}%;"></div>
+          <div class="seg-work mono" style="width: ${mPct}%;" title="Manhã: 09:00 às ${lunchW.startTxt}">${mPct > 12 ? `09:00–${lunchW.startTxt}` : ''}</div>
+          <div class="seg-lunch mono" style="width: ${lPct}%;" title="Almoço (1h30min): ${emp.almocoSegSex}">1h30</div>
+          <div class="seg-work mono" style="width: ${a1Pct}%;" title="Tarde: ${lunchW.endTxt} às ${caf.startTxt}">${a1Pct > 13 ? `${lunchW.endTxt}–${caf.startTxt}` : ''}</div>
+          <div class="seg-coffee" style="width: ${cPct}%;" title="Café (15 min): ${emp.cafe}"></div>
+          <div class="seg-work mono" style="width: ${a2Pct}%;" title="Final: ${caf.endTxt} às 19:00">${a2Pct > 12 ? `${caf.endTxt}–19:00` : ''}</div>
+        `;
+      }
+
+      // Barra de Sábado
+      let sabTrackHtml = '';
+      if (folgaNoSabado) {
+        sabTrackHtml = `<div class="folga-banner">FOLGA AOS SÁBADOS</div>`;
+      } else {
+        const lunchS = parseInterval(emp.almocoSab);
+        const s1Pct = ((lunchS.start - 480) / totalSpan) * 100;
+        const slPct = ((lunchS.end - lunchS.start) / totalSpan) * 100;
+        const s2Pct = ((1050 - lunchS.end) / totalSpan) * 100;
+        sabTrackHtml = `
+          <div class="track-bar">
+            <div class="seg-work mono" style="width: ${s1Pct}%;" title="Manhã Sábado: 08:00 às ${lunchS.startTxt}">08:00–${lunchS.startTxt}</div>
+            <div class="seg-lunch mono" style="width: ${slPct}%;" title="Almoço Sábado (1h00min): ${emp.almocoSab}">1h00</div>
+            <div class="seg-work mono" style="width: ${s2Pct}%;" title="Tarde Sábado: ${lunchS.endTxt} às 17:30">${lunchS.endTxt}–17:30</div>
+          </div>
+        `;
+      }
+
+      box.innerHTML = `
+        <div class="profile-hero">
+          <div class="profile-identity">
+            <div class="profile-avatar">${emp.nome.substring(0, 2).toUpperCase()}</div>
+            <div>
+              <h3 class="profile-name">${emp.nome}</h3>
+              <span class="profile-sector-tag">${emp.setor}</span>
+              <p class="profile-folga-highlight">Folgas da semana: <strong>${folgas.join(' e ')}</strong></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Cards Resumo -->
+        <div class="emp-summary-grid">
+          <div class="emp-stat-card">
+            <div class="emp-stat-lbl">Dias Trabalhados</div>
+            <div class="emp-stat-val mono">5 dias</div>
+            <div class="emp-stat-sub">Carga semanal: 42h</div>
+          </div>
+
+          <div class="emp-stat-card lunch-tint">
+            <div class="emp-stat-lbl">Almoço Seg–Sex</div>
+            <div class="emp-stat-val mono">${emp.almocoSegSex}</div>
+            <div class="emp-stat-sub">1h30min</div>
+          </div>
+
+          <div class="emp-stat-card ${folgaNoSabado ? 'folga-tint' : 'lunch-tint'}">
+            <div class="emp-stat-lbl">Almoço Sábado</div>
+            <div class="emp-stat-val mono">${folgaNoSabado ? '—' : emp.almocoSab}</div>
+            <div class="emp-stat-sub">${folgaNoSabado ? 'Folga no sábado' : '1h00min'}</div>
+          </div>
+
+          <div class="emp-stat-card ${cafeFlexivel ? 'flex-tint' : 'coffee-tint'}">
+            <div class="emp-stat-lbl">Pausa do Café</div>
+            <div class="emp-stat-val mono">${cafeFlexivel ? 'Flexível' : emp.cafe}</div>
+            <div class="emp-stat-sub">${cafeFlexivel ? 'Horário flexível' : '15 min'}</div>
+          </div>
+        </div>
+
+        <!-- Grade dos 7 dias -->
+        <div style="margin-top: 20px;">
+          <span class="eyebrow">Escala Semanal</span>
+          <h4 class="card-title" style="font-size: 0.95rem;">Segunda a Domingo</h4>
+          <div class="days-grid">${daysHtml}</div>
+        </div>
+
+        <!-- Linha do tempo proporcional -->
+        <div class="timeline-panel">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <div>
+              <h4 class="card-title" style="font-size: 0.92rem;">Linha do Tempo Proporcional</h4>
+              <p class="card-desc">Visualização exata dos intervalos nos dias úteis e aos sábados</p>
+            </div>
+            <div class="timeline-legend">
+              <span class="legend-item"><span class="legend-dot" style="background: var(--accent);"></span>Trabalho</span>
+              <span class="legend-item"><span class="legend-dot" style="background: var(--lunch-bar);"></span>Almoço</span>
+              ${cafeFlexivel
+                ? `<span class="flex-tag">Café: horário flexível</span>`
+                : `<span class="legend-item"><span class="legend-dot" style="background: var(--coffee-bar);"></span>Café (15 min)</span>`
+              }
+            </div>
+          </div>
+
+          <div class="track-wrap">
+            <div class="track-header">
+              <span>Dia Útil (09:00 às 19:00)</span>
+              <span class="mono" style="color: var(--lunch-text);">Almoço: ${emp.almocoSegSex}${cafeFlexivel ? '' : ` • Café: ${emp.cafe}`}</span>
+            </div>
+            <div class="track-bar">${weekBarContent}</div>
+          </div>
+
+          <div class="track-wrap">
+            <div class="track-header">
+              <span>Sábado (08:00 às 17:30)</span>
+              <span class="mono" style="color: ${folgaNoSabado ? 'var(--folga-badge)' : 'var(--lunch-text)'};">
+                ${folgaNoSabado ? 'Folga no sábado' : `Almoço: ${emp.almocoSab}`}
+              </span>
+            </div>
+            ${sabTrackHtml}
+          </div>
+
+          <div class="ruler-row mono">
+            <span>08:00</span>
+            <span>10:00</span>
+            <span>12:00</span>
+            <span>14:00</span>
+            <span>16:00</span>
+            <span>18:00</span>
+            <span>19:00</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ABA 2: GRÁFICOS & COBERTURA
+    // =========================================================================
+    function setLunchMode(mode) {
+      state.lunchMode = mode;
+      document.getElementById('lunch-mode-sem').classList.toggle('active', mode === 'sem');
+      document.getElementById('lunch-mode-sab').classList.toggle('active', mode === 'sab');
+      renderChartsTab();
+    }
+
+    function setChartDay(dayKey) {
+      state.chartDay = dayKey;
+      renderChartsTab();
+    }
+
+    function renderChartsTab() {
+      const sector = document.getElementById('chart-sector-select').value;
+      const list = sector === 'TODOS'
+        ? COLABORADORES
+        : COLABORADORES.filter(c => c.setor === sector);
+      const total = list.length;
+
+      // 1. Gráfico de Barras Empilhadas (Seg a Dom)
+      const barsBox = document.getElementById('cov-bars-box');
+      barsBox.innerHTML = DIAS_INFO.map(d => {
+        const offEmps = list.filter(e => e[d.key] === 'FOLGA');
+        const workCount = total - offEmps.length;
+        const offCount = offEmps.length;
+        const workPct = total > 0 ? (workCount / total) * 100 : 0;
+        const offPct = total > 0 ? (offCount / total) * 100 : 0;
+        const isSelected = state.chartDay === d.key;
+
+        return `
+          <button class="cov-col-btn ${isSelected ? 'active' : ''}" onclick="setChartDay('${d.key}')" title="${d.full}: ${workCount} trabalhando, ${offCount} de folga">
+            <div class="cov-col-top">
+              <span class="cov-num mono">${workCount}/${offCount}</span>
+              <span class="cov-off-txt">${offCount > 0 ? `${offCount} folga` : '0 folga'}</span>
+            </div>
+            <div class="cov-stack">
+              <div class="cov-bar-off" style="height: ${offPct}%;"></div>
+              <div class="cov-bar-work" style="height: ${workPct}%;"></div>
+            </div>
+            <span class="cov-day-lbl">${d.short}</span>
+          </button>
+        `;
+      }).join('');
+
+      const dayObj = DIAS_INFO.find(d => d.key === state.chartDay) || DIAS_INFO[0];
+      const offToday = list.filter(e => e[dayObj.key] === 'FOLGA');
+      document.getElementById('cov-detail-strip').innerHTML = `
+        <div>
+          <strong>${dayObj.full}:</strong>
+          <span style="color: var(--accent); font-weight: 800;">${total - offToday.length} trabalhando</span>
+          <span style="opacity: 0.5;"> • </span>
+          <span style="color: var(--folga-badge); font-weight: 800;">${offToday.length} de folga</span>
+        </div>
+        <div class="mini-tags">
+          ${dayObj.key === 'dom'
+            ? `<span class="tbl-folga">Folga geral de domingo</span>`
+            : (offToday.length > 0
+                ? offToday.map(e => `<span class="tbl-folga">${e.nome}</span>`).join('')
+                : `<span style="color: var(--text-muted); font-size: 0.72rem;">Ninguém de folga</span>`)
+          }
+        </div>
+      `;
+
+      // 2. Turmas de Almoço (Seg-Sex vs Sábado excluindo quem folga no sábado)
+      const noteEl = document.getElementById('lunch-card-note');
+      const turmasBox = document.getElementById('lunch-turmas-box');
+
+      if (state.lunchMode === 'sem') {
+        noteEl.textContent = '7 faixas escalonadas (1h30min)';
+        turmasBox.innerHTML = FAIXAS_ALMOCO_SEM.map(faixa => {
+          const members = list.filter(e => e.almocoSegSex === faixa);
+          return `
+            <div class="turma-card">
+              <div class="turma-top">
+                <span class="turma-time mono">${faixa}</span>
+                <span class="turma-count mono">${members.length} ${members.length === 1 ? 'colab.' : 'colab.'}</span>
+              </div>
+              <div class="mini-tags">
+                ${members.length > 0
+                  ? members.map(m => `<span class="mini-tag">${m.nome}</span>`).join('')
+                  : `<span style="font-size: 0.7rem; color: var(--text-muted);">Nenhum neste setor</span>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        const satActiveList = list.filter(e => e.sab !== 'FOLGA');
+        noteEl.textContent = sector === 'TODOS'
+          ? 'Exibindo apenas os 21 colaboradores escalados aos sábados'
+          : `Exibindo apenas os ${satActiveList.length} escalados aos sábados neste setor`;
+
+        turmasBox.innerHTML = FAIXAS_ALMOCO_SAB.map(faixa => {
+          const members = satActiveList.filter(e => e.almocoSab === faixa);
+          return `
+            <div class="turma-card">
+              <div class="turma-top">
+                <span class="turma-time mono">${faixa}</span>
+                <span class="turma-count mono">${members.length} colab.</span>
+              </div>
+              <div class="mini-tags">
+                ${members.length > 0
+                  ? members.map(m => `<span class="mini-tag">${m.nome}</span>`).join('')
+                  : `<span style="font-size: 0.7rem; color: var(--text-muted);">Nenhum neste horário</span>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 3. Rodízio de Café (15 min) + Horário Flexível
+      const coffeeBox = document.getElementById('coffee-grid-box');
+      const flexMembers = list.filter(e => e.cafe === 'FLEXÍVEL');
+
+      coffeeBox.innerHTML = FAIXAS_CAFE.map(faixa => {
+        const members = list.filter(e => e.cafe === faixa);
+        return `
+          <div class="turma-card">
+            <div class="turma-top">
+              <span class="turma-time coffee mono">${faixa}</span>
+              <span class="turma-count mono">${members.length}</span>
+            </div>
+            <div class="mini-tags">
+              ${members.length > 0
+                ? members.map(m => `<span class="mini-tag">${m.nome}</span>`).join('')
+                : `<span style="font-size: 0.7rem; color: var(--text-muted);">Nenhum neste setor</span>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('') + `
+        <div class="turma-card">
+          <div class="turma-top">
+            <span class="turma-time flex">Horário Flexível</span>
+            <span class="turma-count mono">${flexMembers.length}</span>
+          </div>
+          <div class="mini-tags">
+            ${flexMembers.length > 0
+              ? flexMembers.map(m => `<span class="mini-tag">${m.nome}</span>`).join('')
+              : `<span style="font-size: 0.7rem; color: var(--text-muted);">Nenhum neste setor</span>`
+            }
+          </div>
+        </div>
+      `;
+
+      // 4. Gantt Diário (Seg a Sáb)
+      const ganttDayKey = state.chartDay === 'dom' ? 'seg' : state.chartDay;
+      const gDay = DIAS_INFO.find(d => d.key === ganttDayKey) || DIAS_INFO[0];
+      document.getElementById('gantt-title').textContent = `Linha do Tempo da Equipe — ${gDay.full}`;
+
+      document.getElementById('gantt-day-pills').innerHTML = DIAS_INFO.filter(d => d.key !== 'dom').map(d => `
+        <button class="pill-btn ${ganttDayKey === d.key ? 'active' : ''}" onclick="setChartDay('${d.key}')">
+          ${d.short}
+        </button>
+      `).join('');
+
+      const ganttBox = document.getElementById('gantt-box');
+      const isSat = ganttDayKey === 'sab';
+      const scaleStart = isSat ? 480 : 540; // Sáb 08:00 / Útil 09:00
+      const scaleEnd = isSat ? 1050 : 1140; // Sáb 17:30 / Útil 19:00
+      const totalSpan = scaleEnd - scaleStart;
+      const hours = isSat
+        ? ['08h', '09h', '10h', '11h', '12h', '13h', '14h', '15h', '16h', '17h30']
+        : ['09h', '10h', '11h', '12h', '13h', '14h', '15h', '16h', '17h', '18h', '19h'];
+
+      ganttBox.innerHTML = `
+        <div class="gantt-inner">
+          <div class="gantt-head">
+            <div class="gantt-name-col">Colaborador / Setor</div>
+            <div class="gantt-hours-col mono">
+              ${hours.map(h => `<span>${h}</span>`).join('')}
+            </div>
+          </div>
+
+          ${list.map(emp => {
+            if (emp[ganttDayKey] === 'FOLGA') {
+              return `
+                <div class="gantt-row" onclick="selectEmployee(${emp.id}, true)">
+                  <div class="gantt-name-col">
+                    <div style="font-size: 0.8rem; font-weight: 800; color: var(--text-primary);">${emp.nome}</div>
+                    <div style="font-size: 0.64rem; font-weight: 700; color: var(--text-muted);">${emp.setor}</div>
+                  </div>
+                  <div class="gantt-bar-area" style="background: transparent;">
+                    <div class="gantt-folga-fill">FOLGA</div>
+                  </div>
+                </div>
+              `;
+            }
+
+            if (isSat) {
+              const lSab = parseInterval(emp.almocoSab);
+              const w1 = ((lSab.start - scaleStart) / totalSpan) * 100;
+              const wl = ((lSab.end - lSab.start) / totalSpan) * 100;
+              const w2 = ((scaleEnd - lSab.end) / totalSpan) * 100;
+
+              return `
+                <div class="gantt-row" onclick="selectEmployee(${emp.id}, true)">
+                  <div class="gantt-name-col">
+                    <div style="font-size: 0.8rem; font-weight: 800; color: var(--text-primary);">${emp.nome}</div>
+                    <div style="font-size: 0.64rem; font-weight: 700; color: var(--text-muted);">${emp.setor}</div>
+                  </div>
+                  <div class="gantt-bar-area">
+                    <div class="seg-work" style="width: ${w1}%;"></div>
+                    <div class="seg-lunch mono" style="width: ${wl}%;" title="Almoço Sábado: ${emp.almocoSab}">${shortRange(emp.almocoSab)}</div>
+                    <div class="seg-work" style="width: ${w2}%;"></div>
+                  </div>
+                </div>
+              `;
+            }
+
+            // Dia útil (09:00 às 19:00)
+            const lSem = parseInterval(emp.almocoSegSex);
+            const isFlex = emp.cafe === 'FLEXÍVEL';
+
+            if (isFlex) {
+              const mPct = ((lSem.start - scaleStart) / totalSpan) * 100;
+              const lPct = ((lSem.end - lSem.start) / totalSpan) * 100;
+              const aPct = ((scaleEnd - lSem.end) / totalSpan) * 100;
+              return `
+                <div class="gantt-row" onclick="selectEmployee(${emp.id}, true)">
+                  <div class="gantt-name-col">
+                    <div style="font-size: 0.8rem; font-weight: 800; color: var(--text-primary);">${emp.nome}</div>
+                    <div style="font-size: 0.64rem; font-weight: 700; color: var(--text-muted);">${emp.setor}</div>
+                  </div>
+                  <div class="gantt-bar-area">
+                    <div class="seg-work" style="width: ${mPct}%;"></div>
+                    <div class="seg-lunch mono" style="width: ${lPct}%;" title="Almoço: ${emp.almocoSegSex}">${shortRange(emp.almocoSegSex)}</div>
+                    <div class="seg-work" style="width: ${aPct}%; justify-content: flex-end; padding-right: 8px;">
+                      <span class="flex-tag" style="padding: 1px 7px; font-size: 0.62rem;">flexível</span>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }
+
+            const caf = parseInterval(emp.cafe);
+            const mPct = ((lSem.start - scaleStart) / totalSpan) * 100;
+            const lPct = ((lSem.end - lSem.start) / totalSpan) * 100;
+            const a1Pct = ((caf.start - lSem.end) / totalSpan) * 100;
+            const cPct = ((caf.end - caf.start) / totalSpan) * 100;
+            const a2Pct = ((scaleEnd - caf.end) / totalSpan) * 100;
+
+            return `
+              <div class="gantt-row" onclick="selectEmployee(${emp.id}, true)">
+                <div class="gantt-name-col">
+                  <div style="font-size: 0.8rem; font-weight: 800; color: var(--text-primary);">${emp.nome}</div>
+                  <div style="font-size: 0.64rem; font-weight: 700; color: var(--text-muted);">${emp.setor}</div>
+                </div>
+                <div class="gantt-bar-area">
+                  <div class="seg-work" style="width: ${mPct}%;"></div>
+                  <div class="seg-lunch mono" style="width: ${lPct}%;" title="Almoço: ${emp.almocoSegSex}">${shortRange(emp.almocoSegSex)}</div>
+                  <div class="seg-work" style="width: ${a1Pct}%;"></div>
+                  <div class="seg-coffee" style="width: ${cPct}%;" title="Café (15 min): ${emp.cafe}"></div>
+                  <div class="seg-work" style="width: ${a2Pct}%;"></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ABA 3: QUADRO GERAL
+    // =========================================================================
+    function renderQuadroTab() {
+      const q = document.getElementById('tbl-search').value.toLowerCase().trim();
+      const sec = document.getElementById('tbl-sector').value;
+      const off = document.getElementById('tbl-offday').value;
+
+      const filtered = COLABORADORES.filter(emp => {
+        const matchName = emp.nome.toLowerCase().includes(q) || emp.setor.toLowerCase().includes(q);
+        const matchSec = sec === 'TODOS' || emp.setor === sec;
+        const matchOff = off === 'TODOS' || emp[off] === 'FOLGA';
+        return matchName && matchSec && matchOff;
+      });
+
+      document.getElementById('tbl-counter').textContent = `Exibindo ${filtered.length} de ${COLABORADORES.length} colaboradores`;
+      const box = document.getElementById('quadro-table-box');
+
+      if (filtered.length === 0) {
+        box.innerHTML = `<div style="padding: 32px; text-align: center; font-size: 0.82rem; color: var(--text-muted);">Nenhum colaborador encontrado para os filtros aplicados.</div>`;
+        return;
+      }
+
+      box.innerHTML = `
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="sticky-col">Nome</th>
+              <th>Setor</th>
+              <th>Seg</th>
+              <th>Ter</th>
+              <th>Qua</th>
+              <th>Qui</th>
+              <th>Sex</th>
+              <th>Sáb</th>
+              <th>Dom</th>
+              <th>Almoço Seg–Sex</th>
+              <th>Almoço Sáb</th>
+              <th>Café</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.map(emp => {
+              const cells = DIAS_INFO.map(d => {
+                const v = emp[d.key];
+                if (v === 'FOLGA') {
+                  return `<td><span class="tbl-folga">FOLGA</span></td>`;
+                }
+                return `<td class="mono">${shortRange(v)}</td>`;
+              }).join('');
+
+              const almSabCell = emp.sab === 'FOLGA'
+                ? `<td style="color: var(--text-muted); text-align: center;">—</td>`
+                : `<td class="mono" style="font-weight: 700; color: var(--lunch-text);">${shortRange(emp.almocoSab)}</td>`;
+
+              const cafeCell = emp.cafe === 'FLEXÍVEL'
+                ? `<td><span class="flex-tag">FLEXÍVEL</span></td>`
+                : `<td class="mono" style="font-weight: 800; color: var(--coffee-text);">${shortRange(emp.cafe)}</td>`;
+
+              return `
+                <tr onclick="selectEmployee(${emp.id}, true)">
+                  <td class="sticky-col" style="font-weight: 800; color: var(--text-primary);">${emp.nome}</td>
+                  <td style="font-weight: 700; font-size: 0.69rem;">${emp.setor}</td>
+                  ${cells}
+                  <td class="mono" style="font-weight: 800; color: var(--lunch-text);">${shortRange(emp.almocoSegSex)}</td>
+                  ${almSabCell}
+                  ${cafeCell}
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    // =========================================================================
+    // ABA 4: REGRAS & AVISOS
+    // =========================================================================
+    function renderAvisosTab() {
+      const box = document.getElementById('avisos-list-box');
+      box.innerHTML = AVISOS_OFICIAIS.map(a => `
+        <div class="aviso-card ${state.ackConfirmed ? 'ack' : ''}">
+          <div class="aviso-num mono">${a.num}</div>
+          <div>
+            <h3 class="aviso-title">${a.titulo}</h3>
+            <p class="aviso-text">${a.texto}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateAckButtonUI() {
+      const btn = document.getElementById('ack-all-btn');
+      const txt = document.getElementById('ack-btn-text');
+      const badge = document.getElementById('avisos-badge');
+      if (state.ackConfirmed) {
+        btn.classList.add('confirmed');
+        txt.textContent = 'Ciência confirmada';
+        badge.textContent = 'OK';
+      } else {
+        btn.classList.remove('confirmed');
+        txt.textContent = 'Li e estou ciente dos avisos';
+        badge.textContent = '4';
+      }
+    }
+
+    function toggleAck() {
+      state.ackConfirmed = !state.ackConfirmed;
+      try {
+        localStorage.setItem('escala_utilidades_ack', state.ackConfirmed ? 'true' : 'false');
+      } catch (e) {}
+      updateAckButtonUI();
+      renderAvisosTab();
+    }
+
+    // =========================================================================
+    // INICIALIZAÇÃO
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPreferences();
+      populateSectorDropdowns();
+      renderIndividualControls();
+      renderIndividualDetail();
+      renderAvisosTab();
+    });
+  </script>
+</body>
+</html>
